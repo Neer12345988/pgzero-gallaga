@@ -79,19 +79,26 @@ def update():
         if enemy.y >= HEIGHT:
            enemy.x = random.randint(0, WIDTH - 80)
            enemy.y = random.randint(-100, 0) 
-    
+
+        else:
+            enemy.y += 5
         # Check if enemy has been shot
         for bullet in bullets:
             if enemy.colliderect(bullet):
-                enemies.remove(enemy)
-                bullets.remove(bullet)
-                score += 10
-                sounds.eep.play()
+                if lives > 0:
+                    enemies.remove(enemy)
+                    bullets.remove(bullet)
+                    score += 10
+                    sounds.eep.play()
+                else:
+                    score += 0
+                    
 
         # Check if defender has been attacked
         if enemy.colliderect(player):
             lives -= 1
-            enemies.remove(enemy)
+            if lives > 0:
+                enemies.remove(enemy)
             if lives == 0:
                 is_game_over = True
 
@@ -105,12 +112,23 @@ def update():
 def game_over_screen():
     screen.clear()
     screen.fill("#000000")
-    screen.draw.text("GAME OVER", (CENTRE_X, CENTRE_Y), fontsize = 60, color = "#fc1111")
-    screen.draw.text(f"Score: {score}", (CENTRE_X, CENTRE_Y + 50), fontsize = 30, color = "#fc1111")
-    screen.draw.text("Press SPACE to play again", (CENTRE_X, CENTRE_Y + 70), fontsize = 24, color = "#fc1111")
+    screen.draw.text("GAME OVER", (CENTRE_X - 100, CENTRE_Y), fontsize = 60, color = "#fc1111")
+    screen.draw.text(f"Score: {score}", (CENTRE_X - 100, CENTRE_Y + 50), fontsize = 30, color = "#fc1111")
+    screen.draw.text("Press SPACE to play again", (CENTRE_X - 100, CENTRE_Y + 70), fontsize = 24, color = "#fc1111")
+    if keyboard.SPACE:
+        restart_game()
 
 def restart_game():
     global bullets, lives, score, enemies
+    score = 0
+    lives = 3
+    enemies = []
+    bullets = []
+    for i in range(8):
+        enemy = Actor("enemy")
+        enemy.x = random.randint(0, WIDTH - 80)
+        enemy.y = random.randint(-100, 0)
+        enemies.append(enemy)
     
 
 pgzrun.go()
